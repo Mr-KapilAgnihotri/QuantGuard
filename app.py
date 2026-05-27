@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+import seaborn as sns
 
 from src.data_loader import (
     load_stock_data,
@@ -188,17 +189,17 @@ st.write("## Stock Price Trends")
 
 st.line_chart(data)
 
-# ---------------------------------------------------
+
 # PORTFOLIO RETURNS CHART
-# ---------------------------------------------------
+
 
 st.write("## Portfolio Returns")
 
 st.line_chart(portfolio_returns)
 
-# ---------------------------------------------------
+
 # MONTE CARLO SIMULATION
-# ---------------------------------------------------
+
 
 st.write("## Monte Carlo Simulation")
 
@@ -206,6 +207,20 @@ simulation_results = monte_carlo_simulation(
     portfolio_returns,
     initial_value=initial_investment
 )
+
+final_values = simulation_results[-1, :]
+
+lower_bound = np.percentile(
+    final_values,
+    5
+)
+
+upper_bound = np.percentile(
+    final_values,
+    95
+)
+
+
 
 fig, ax = plt.subplots(
     figsize=(12, 6)
@@ -221,3 +236,77 @@ ax.set_xlabel("Trading Days")
 ax.set_ylabel("Portfolio Value ($)")
 
 st.pyplot(fig)
+
+st.write("## Simulation Confidence Interval")
+
+conf1, conf2 = st.columns(2)
+
+conf1.metric(
+    "5th Percentile",
+    f"${lower_bound:,.2f}"
+)
+
+conf2.metric(
+    "95th Percentile",
+    f"${upper_bound:,.2f}"
+)
+
+
+
+st.markdown("---")
+
+st.caption(
+    "QuantGuard © 2026 | Quantitative Financial Risk Analytics Platform"
+)
+
+
+
+st.line_chart(portfolio_returns)
+
+
+# CORRELATION HEATMAP
+
+st.write("## Correlation Heatmap")
+
+corr_matrix = returns.corr()
+
+fig_corr, ax_corr = plt.subplots(
+    figsize=(8, 6)
+)
+
+sns.heatmap(
+    corr_matrix,
+    annot=True,
+    cmap="coolwarm",
+    fmt=".2f",
+    ax=ax_corr
+)
+
+ax_corr.set_title(
+    "Asset Correlation Matrix"
+)
+
+st.pyplot(fig_corr)
+
+
+# PORTFOLIO ALLOCATION
+st.write("## Portfolio Allocation")
+
+allocation_df = pd.DataFrame({
+    "Ticker": tickers,
+    "Weight": weights
+})
+
+fig_pie, ax_pie = plt.subplots()
+
+ax_pie.pie(
+    allocation_df["Weight"],
+    labels=allocation_df["Ticker"],
+    autopct="%1.1f%%"
+)
+
+ax_pie.set_title(
+    "Portfolio Allocation"
+)
+
+st.pyplot(fig_pie)
